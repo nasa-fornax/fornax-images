@@ -59,8 +59,41 @@ def _startup_end():
     _emit("duration_ms", elapsed_ms)
 
 
+def _time_extension(operation, name, fn, *args):
+    """ Run one extension operation and emit its duration as extension.duration_ms (calls under 1 ms are not emitted). """
+    started = time.perf_counter_ns()
+    try:
+        return fn(*args)
+    finally:
+        elapsed_ms = (time.perf_counter_ns() - started) // 1_000_000
+        if elapsed_ms:
+            _emit("extension.duration_ms", elapsed_ms, operation=operation, extension=name)
+
+
 # Root startup: from the end of start.sh environment setup to this point in
 _phase_end("server_config")
+
+# Monkey patching to get timing data for all the extentions indvidually
+_add_extension = ExtensionManager.add_extension
+_link_extension = ExtensionManager.link_extension
+_load_extension = ExtensionManager.load_extension
+
+
+def _add_extension_emit(self, extension_name, enabled=False):
+    return _time_extension("import", extension_name, _add_extension, self, extension_name, enabled)
+
+
+def _link_extension_emit(self, name):
+    return _time_extension("link", name, _link_extension, self, name)
+
+
+def _load_extension_emit(self, name):
+    return _time_extension("load", name, _load_extension, self, name)
+
+
+ExtensionManager.add_extension = _add_extension_emit
+ExtensionManager.link_extension = _link_extension_emit
+ExtensionManager.load_extension = _load_extension_emit
 
 # Monkey patching to time importing and linking all extensions as one phase
 _init_server_extensions = ServerApp.init_server_extensions
