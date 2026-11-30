@@ -39,8 +39,6 @@ export DASK_DISTRIBUTED__DASHBOARD__LINK="/jupyter/user/{JUPYTERHUB_USER}/proxy/
 # export DASK_LABEXTENSION__FACTORY__CLASS="GatewayCluster"
 # For open universe
 export SPS_HOME=$SUPPORT_DATA_DIR/fsps
-# use unit sockets for vscode; websockets fail in code-server > 1.145.* 
-export JUPYTER_VSCODE_PROXY_USE_SOCKET=true
 
 # image version
 export FORNAX_SOFTWARE_VERSION=$(sed -n '/^##/ { s/^##[[:space:]]*//; p; q; }' $NOTEBOOK_DIR/changes.mdv)
