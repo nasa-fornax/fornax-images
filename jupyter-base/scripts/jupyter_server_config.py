@@ -1,6 +1,7 @@
 # Copyright (c) Jupyter Development Team.
 # Distributed under the terms of the Modified BSD License.
 # mypy: ignore-errors
+import importlib.metadata
 import os
 import socket
 import stat
@@ -142,6 +143,27 @@ def _api_version_get_emit(self):
 
 
 APIVersionHandler.get = _api_version_get_emit
+
+# Monkey patching entry_points so jupyter_server_proxy skips scanning every installed package
+_entry_points = importlib.metadata.entry_points
+_server_proxy_entry_points = importlib.metadata.EntryPoints(
+    importlib.metadata.EntryPoint(name=name, value=value, group="jupyter_serverproxy_servers")
+    for name, value in [
+        ("vscode", "jupyter_vscode_proxy:setup_vscode"),
+        ("fviewer", "fviewer_labextension:start_viewer"),
+    ]
+)
+
+
+def _entry_points_static_server_proxy(**params):
+    """ Return a fixed list of jupyter_server_proxy entry points (vscode, fviewer) instead of scanning every installed package;
+      other lookups are unchanged. """
+    if params == {"group": "jupyter_serverproxy_servers"}:
+        return _server_proxy_entry_points
+    return _entry_points(**params)
+
+
+importlib.metadata.entry_points = _entry_points_static_server_proxy
 
 # Listen on all interfaces (ipv4 and ipv6)
 c.ServerApp.ip = ""
