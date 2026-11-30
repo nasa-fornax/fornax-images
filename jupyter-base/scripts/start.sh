@@ -4,14 +4,40 @@
 
 set -e
 
+# Setting variables to calibrate timing data
+export JUPYTER_START_NS="${EPOCHREALTIME/./}000"
+
 # The _log function is used for everything this script wants to log.
 # It will always log errors and warnings but can be silenced for other messages
 # by setting the JUPYTER_DOCKER_STACKS_QUIET environment variable.
 _log () {
     if [[ "$*" == "ERROR:"* ]] || [[ "$*" == "WARNING:"* ]] || [[ "${JUPYTER_DOCKER_STACKS_QUIET}" == "" ]]; then
-        echo "$@" >&2
+        printf -v _now '%(%Y-%m-%d %H:%M:%S)T' -1
+        echo "[$_now] $@" >&2
     fi
 }
+
+# A function to emit a startup metric to telegraf
+_emit () {
+    [ -n "${HOSTIP}" ] || return 0
+    { printf 'jupyter.startup.%s,pod_uid=%s,node=%s,user=%s:%s|g\n' \
+        "$1" "${POD_UID}" "${NODE_NAME}" "${JUPYTERHUB_USER//[,= :]/_}" "$2" > "/dev/udp/${HOSTIP}/8125"; } 2>/dev/null || true
+}
+
+# A function to start a timing phase, which will break down the startup time for a later message
+_phase_start () {
+    export JUPYTER_PHASE_START_NS="${EPOCHREALTIME/./}000"
+}
+
+# Ends the current timing phase and emits the value to telegraf
+_phase_end () {
+    local now="${EPOCHREALTIME/./}000"
+    _emit "phase.duration_ms,phase=$1" "$(( (now - JUPYTER_PHASE_START_NS) / 1000000 ))"
+}
+
+# start the environment_setup statsd timing
+_phase_start
+
 _log "Entered start.sh with args:" "$@"
 
 # A helper function to unset env vars listed in the value of the env var
@@ -157,10 +183,16 @@ if [ "$(id -u)" == 0 ]; then
     source /usr/local/bin/run-hooks.sh /usr/local/bin/before-notebook.d
     unset_explicit_env_vars
 
+    _phase_end environment_setup
+
     _log "Running as ${NB_USER}:" "${cmd[@]}"
     if [ "${NB_USER}" = "root" ] && [ "${NB_UID}" = "$(id -u "${NB_USER}")" ] && [ "${NB_GID}" = "$(id -g "${NB_USER}")" ]; then
         HOME="/home/root" exec "${cmd[@]}"
     else
+        # this is always the path in fornax jupyterhub
+        # start the server_initialization statsd timing
+        _phase_start
+
         exec sudo --preserve-env --set-home --user "${NB_USER}" \
             LD_LIBRARY_PATH="${LD_LIBRARY_PATH}" \
             PATH="${PATH}" \
