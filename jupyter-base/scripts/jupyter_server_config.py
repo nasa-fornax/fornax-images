@@ -71,7 +71,7 @@ def _time_extension(operation, name, fn, *args):
             _emit("extension.duration_ms", elapsed_ms, operation=operation, extension=name)
 
 
-# Root startup: from the end of start.sh environment setup to this point in
+# Root startup: from the end of start.sh environment setup to this point
 _phase_end("server_config")
 
 # Monkey patching to get timing data for all the extentions indvidually
