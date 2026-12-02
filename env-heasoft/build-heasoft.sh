@@ -23,7 +23,8 @@ cd $WORKDIR
 
 rm -rf * > /dev/null 2>&1
 
-cat <<EOF > conda-heasoft.yml
+ENVNAME=heasoft
+cat <<EOF > conda-${ENVNAME}.yml
 name: heasoft
 channels:
   - https://heasarc.gsfc.nasa.gov/FTP/software/conda
@@ -31,7 +32,7 @@ channels:
   - nodefaults
 dependencies:
   - python=$PYTHON_VERSION
-  - heasoft=6.36.*
+  - heasoft=6.37.*
   - uncompresspy
   - lynx
   - pip
@@ -46,39 +47,38 @@ dependencies:
     - tqdm
     - scikit-learn
     - umap-learn
-    - fviewer
 EOF
 
 # Use conda-heasoft.yml to create the heasoft env
 bash /usr/local/bin/setup-conda-env <<< yes
 
 # Extract the heasoft version
-HEA_VERSION=$(micromamba list heasoft -p $ENV_DIR/heasoft --json | jq -r '.packages[0].version')
+HEA_VERSION=$(micromamba list heasoft -p $ENV_DIR/$ENVNAME --json | jq -r '.packages[0].version')
 
 # (re)move data files;
-bash $script_dir/map-data.sh $ENV_DIR/heasoft/heasoft/refdata heasoft-$HEA_VERSION
-bash $script_dir/map-data.sh $ENV_DIR/heasoft/heasoft/spectral/modelData heasoft-$HEA_VERSION/spectral
+bash $script_dir/map-data.sh $ENV_DIR/$ENVNAME/heasoft/refdata heasoft-$HEA_VERSION
+bash $script_dir/map-data.sh $ENV_DIR/$ENVNAME/heasoft/spectral/modelData heasoft-$HEA_VERSION/spectral
 
 # Tweak Xspec settings for a no-X11 environment
 # add xspec model data from the data location
-printf "setplot splashpage off\ncpd /nu" >> $ENV_DIR/heasoft/heasoft/spectral/scripts/global_customize.tcl
+printf "setplot splashpage off\ncpd /nu" >> $ENV_DIR/$ENVNAME/heasoft/spectral/scripts/global_customize.tcl
 
 # set lynx as default for opening help files
-sed -i 's/HTML_COMMAND:[[:space:]]*firefox/HTML_COMMAND:  lynx/g' $ENV_DIR/heasoft/heasoft/spectral/manager/Xspec.init
+sed -i 's/HTML_COMMAND:[[:space:]]*firefox/HTML_COMMAND:  lynx/g' $ENV_DIR/$ENVNAME/heasoft/spectral/manager/Xspec.init
 
 # XSPEC modelData - THIS LINK WILL BE BROKEN IN THE IMAGE - but we will direct users to download and install
 #  the XSPEC model package instead
-ln -sf $SUPPORT_DATA_DIR/heasoft-${HEA_VERSION}/spectral/modelData $ENV_DIR/heasoft/heasoft/spectral/modelData
+ln -sf $SUPPORT_DATA_DIR/heasoft-${HEA_VERSION}/spectral/modelData $ENV_DIR/$ENVNAME/heasoft/spectral/modelData
 
 
 # Add CALDB; use remote caldb for now
-caldb_dir=$ENV_DIR/heasoft/caldb
+caldb_dir=$ENV_DIR/$ENVNAME/caldb
 mkdir -p $caldb_dir
 cd $caldb_dir
 wget -qL https://heasarc.gsfc.nasa.gov/FTP/caldb/software/tools/caldb.config
 wget -qL https://heasarc.gsfc.nasa.gov/FTP/caldb/software/tools/alias_config.fits
 
-cat << EOF > $ENV_DIR/heasoft/etc/conda/activate.d/caldb_activate.sh
+cat << EOF > $ENV_DIR/$ENVNAME/etc/conda/activate.d/caldb_activate.sh
 export CALDBCONFIG=$caldb_dir/caldb.config
 export CALDBALIAS=$caldb_dir/alias_config.fits
 # export CALDB=https://heasarc.gsfc.nasa.gov/FTP/caldb
