@@ -5,7 +5,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
 # Latest Changes
 
 ## dev
-- Add heasoft6.37 environment.
+- Upgrade heasoft to 6.37.1.
 - Upgrade Julia to 1.10.14.
 - Change the location of the support data to /support-data.
 - Update fornax-labextension to 0.1.31:
