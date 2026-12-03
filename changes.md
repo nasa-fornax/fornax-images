@@ -4,6 +4,17 @@ Copyright 2026, University of Maryland, All Rights Reserved
 
 # Latest Changes
 
+## 26.1203
+- Upgrade heasoft to 6.37.1.
+- Upgrade Julia to 1.10.14.
+- Change the location of the support data to /support-data.
+- Update fornax-labextension to 0.1.31:
+  - Add Search box for documentation to jupyter lab top-right area.
+  - Add the rendered notebooks to the launcher.
+  - Fix the visibility of notebook kernels in the launcher.
+  - Add icons for kernel description to the launcher.
+- Bump jdaviz to jdaviz >= 5.1.
+
 ## 26.1027
 - Update fornax-labextension to 0.1.25:
   - Add MAST schema browser to the launcher.

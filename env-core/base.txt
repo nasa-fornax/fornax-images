@@ -6,7 +6,7 @@ unzip
 pandoc
 awscli
 htop
-code-server
+code-server=4.143.1
 compilers
 make
 pkg-config

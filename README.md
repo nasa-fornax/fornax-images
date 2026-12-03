@@ -34,18 +34,18 @@ The following is a general description of the images:
   individual notebooks (managed with `uv`).
   Notebook environment have names: `py-{notebook-name}`.
 
-- `overrides.json` contains any jupyter settings that need to be set by default.
+- `fornax-jupyter/overrides.json` contains any jupyter settings that need to be set by default.
   
 - The `scripts/build.py` script is used when building the images. The script has many options.
   Run `python scripts/build.py -h` for detailed help. Example runs include:
-  - To build an image locally: `python scripts/build.py image-name`. Where `image-name`
+  - To build an image locally: `python scripts/build.py --build image-name`. Where `image-name`
   is `fornax-base`, `fornax-main` etc. The image will be tagged as 
   `ghcr.io/nasa-fornax/fornax-images/{image-name}:{branch-name}`
-  - Adding `--push` pushes the images the the github container registry.
-  - Adding `--ecr-endpoint $ENDPOINT --trigger-ecr` notify `$ENDPOINT` that
+  - Adding `--push` pushes the images to the github container registry.
+  - Adding `--ecr $ENDPOINT` notifies `$ENDPOINT` that
   a new image has been built. This is used as part of the build CI.
 
-- Building an image that starts from`fornx-base` will trigger the `ONBUILD` sections
+- Building an image that starts from `fornax-base` will trigger the `ONBUILD` sections
 defined in `fornax-base/Dockerfile`, which include:
   - If `build-*` files exist, the scripts are run during the build.
   - If `conda-{env}.yml` exists, it is used to create a conda environment called `{env}`.
@@ -69,6 +69,17 @@ defined in `fornax-base/Dockerfile`, which include:
   notebook kernels. The `notebook` environment contains general astronomy and science tools.
   Additionally, each demo notebook has its own environment (or kernel).
 
-- `fornax-hea`: Fornax image containign high energy software. For now, it has heasoft as installed
-  as a conda package.
+- `fornax-nb`: Notebook environment image containing the demo notebook kernels.
+
+- `archive-nb`: Archive notebook environment image.
+
+- `fornax-hea`: Fornax image containing high energy software. It copies the heasoft
+  environment from `env-heasoft`.
+
+- `fornax-jupyter`: Final Jupyter deployment image that assembles all environments
+  and includes Jupyter settings (`overrides.json`) and server configuration.
+
+- `env-*` (e.g. `env-core`, `env-heasoft`, `env-ciao`, `env-fermi`, `env-sas`, `env-assets`):
+  Intermediate images that build individual software environments. These are used as
+  build sources by the final images (`fornax-main`, `fornax-hea`, `fornax-jupyter`).
 
