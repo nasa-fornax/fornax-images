@@ -94,11 +94,13 @@ RUN echo "auth requisite pam_deny.so" >> /etc/pam.d/su \
 RUN cd /tmp/ \
  && curl -LsSf https://astral.sh/uv/install.sh | sh \
  && mv $HOME/.local/bin/uv* /usr/local/bin/ \
+ && chown $NB_UID:$NB_GID /usr/local/bin/uv \
  && rm -rf $HOME/.local/bin \
  && sed -i '/\.local\/bin/d' $HOME/.bashrc \
  # micromamba
  && curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xvj bin/micromamba \
  && mv bin/micromamba /usr/local/bin/ \
+ && chown $NB_UID:$NB_GID /usr/local/bin/micromamba \
  # add alias for conda and mamba to point the user to micromamba
  && cd /usr/local/bin/\
  && echo -e '#!/usr/bin/bash\necho "** Please use micromamba instead of conda/mamba **"' | tee conda mamba \
