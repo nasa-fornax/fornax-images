@@ -20,7 +20,9 @@ RUN --mount=type=bind,from=env_core,source=/opt/,target=/tmp/opt \
  && cp -a /tmp/opt/envs/python3 /opt/envs/ \
  && cp -a /tmp/opt/envs/python /opt/envs/ \
  && cp -a /tmp/opt/envs/base /opt/envs/ \
- && cp -ar /tmp/opt/envs/lock/* /opt/envs/lock/ \
+ && cp -ar /tmp/opt/envs/lock/requirements-python3.txt /opt/envs/lock/ \
+ && cp -ar /tmp/opt/envs/lock/julia-* /opt/envs/lock/ \
+ && cp -ar /tmp/opt/envs/lock/build-env-core /opt/envs/lock/ \
  && cp -a /tmp/opt/jupyter/share/jupyter/kernels/* /opt/jupyter/share/jupyter/kernels/
 
 ARG JULIA_VERSION=1.10.14
