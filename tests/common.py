@@ -3,7 +3,12 @@
 import sys
 import subprocess
 import os
+import json
+import re
+import glob as globmod
+
 import pytest
+import yaml
 from pathlib import Path
 import contextlib
 
@@ -85,6 +90,63 @@ class CommonTests:
                     f"kernels/{kernel}")
             if not os.path.exists(path):
                 pytest.fail(f'Kernel={kernel} missing in {path}')
+
+    @staticmethod
+    def _get_kernel_from_ipynb(path):
+        """Extract kernel name from an .ipynb notebook."""
+        with open(path) as fp:
+            nb = json.load(fp)
+        return nb.get('metadata', {}).get('kernelspec', {}).get('name')
+
+    @staticmethod
+    def _get_kernel_from_md(path):
+        """Extract kernel name from a jupytext .md notebook's YAML
+        front matter."""
+        with open(path) as fp:
+            content = fp.read()
+        match = re.match(r'^---\n(.*?\n)---', content, re.DOTALL)
+        if not match:
+            return None
+        front = yaml.safe_load(match.group(1))
+        if not isinstance(front, dict):
+            return None
+        jupyter = front.get('jupyter', front.get('jupytext', {}))
+        ks = jupyter.get('kernelspec', front.get('kernelspec', {}))
+        return ks.get('name') if isinstance(ks, dict) else None
+
+    @staticmethod
+    def find_notebooks(search_dir):
+        """Return list of (relative_path, kernel_name) for all notebooks
+        under search_dir."""
+        notebooks = []
+        for ext, extractor in [
+            ('ipynb', CommonTests._get_kernel_from_ipynb),
+            ('md', CommonTests._get_kernel_from_md),
+        ]:
+            for path in globmod.glob(
+                    f'{search_dir}/**/*.{ext}', recursive=True):
+                kernel = extractor(path)
+                if kernel is not None:
+                    rel = os.path.relpath(path, search_dir)
+                    notebooks.append((rel, kernel))
+        return notebooks
+
+    @staticmethod
+    def test_notebook_kernels(search_dir, expected_kernel):
+        """Assert every notebook under search_dir references
+        expected_kernel."""
+        notebooks = CommonTests.find_notebooks(search_dir)
+        assert len(notebooks) > 0, (
+            f"No notebooks found under {search_dir}")
+
+        bad = []
+        for rel_path, kernel in notebooks:
+            if kernel != expected_kernel:
+                bad.append(f"  {rel_path}  ->  kernel '{kernel}'")
+        assert not bad, (
+            f"Notebooks must use kernel '{expected_kernel}', but found "
+            "mismatches:\n" + "\n".join(bad)
+        )
 
 
 @contextlib.contextmanager
