@@ -54,7 +54,7 @@ setup-pip-env <<< yes
 
 # fix kernel names for mast
 for nb in `find . -name '*.ipynb'`; do
-    jq '.metadata.kernelspec = {"display_name": "mast-tutorials", "language": "python", "name": "py-mast-tutorials"}' $nb > temp.ipynb
+    jq '.metadata.kernelspec = {"display_name": "mast-tutorials", "language": "python", "name": "mast-tutorials"}' $nb > temp.ipynb
     mv temp.ipynb $nb
 done
 ## -------- END MAST notebooks -------- ##
