@@ -17,22 +17,15 @@ _log () {
     fi
 }
 
-# A function to emit a startup metric to telegraf
-_emit () {
-    [ -n "${HOSTIP}" ] || return 0
-    { printf 'jupyter.startup.%s,pod_uid=%s,node=%s,user=%s:%s|g\n' \
-        "$1" "${POD_UID}" "${NODE_NAME}" "${JUPYTERHUB_USER//[,= :]/_}" "$2" > "/dev/udp/${HOSTIP}/8125"; } 2>/dev/null || true
-}
-
 # A function to start a timing phase, which will break down the startup time for a later message
 _phase_start () {
     export JUPYTER_PHASE_START_NS="${EPOCHREALTIME/./}000"
 }
 
-# Ends the current timing phase and emits the value to telegraf
+# Ends the current timing phase and stores the value for jupyter_server_config.py to emit
 _phase_end () {
     local now="${EPOCHREALTIME/./}000"
-    _emit "phase.duration_ms,phase=$1" "$(( (now - JUPYTER_PHASE_START_NS) / 1000000 ))"
+    export "JUPYTER_${1^^}_MS=$(( (now - JUPYTER_PHASE_START_NS) / 1000000 ))"
 }
 
 # start the environment_setup statsd timing
