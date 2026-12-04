@@ -20,7 +20,7 @@ c = get_config()  # noqa: F821
 
 def _emit(metric, value, **tags):
     """ Send one startup metric to telegraf's StatsD listener as a gauge. """
-    host = os.environ.get("HOSTIP")
+    host = os.environ.get("STATSDHOST")
     if not host:
         return
     line = (
@@ -71,8 +71,16 @@ def _time_extension(operation, name, fn, *args):
             _emit("extension.duration_ms", elapsed_ms, operation=operation, extension=name)
 
 
+# emit the environment setup time that was previously stored, now that the process is outside of bash
+# this is to avoid reverse shell warnings from guard duty
+_environment_setup_ms = os.environ.pop("JUPYTER_ENVIRONMENT_SETUP_MS", None)
+if _environment_setup_ms:
+    _emit("phase.duration_ms", _environment_setup_ms, phase="environment_setup")
+
+
 # Root startup: from the end of start.sh environment setup to this point
 _phase_end("server_config")
+
 
 # Monkey patching to get timing data for all the extentions indvidually
 _add_extension = ExtensionManager.add_extension
