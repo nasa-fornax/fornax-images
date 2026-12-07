@@ -45,4 +45,47 @@ def test_check_packages():
     CommonTests._test_conda_env_file(
         senv, f'{env_root}/{senv}/{senv}-lock.yml')
 
-# TODO: add import tests for archive notebooks.
+
+# Directories to test, relative to notebook_dir, and their expected kernel.
+# More specific paths override broader ones.
+# heasarc notebooks use a kernel from another image and are not tested here.
+NOTEBOOK_KERNEL_MAP = {
+    'irsa-tutorials': 'irsa-tutorials',
+    'irsa-tutorials/spherex/spherex_source_discovery': 'py-spherex_sdt',
+    'mast-tutorials': 'mast-tutorials',
+}
+
+# Top-level directories to scan (deduplicated from the map keys).
+_SCAN_DIRS = sorted(
+    {k.split('/')[0] for k in NOTEBOOK_KERNEL_MAP})
+
+
+def _expected_kernel(rel_path):
+    """Return the expected kernel for a notebook path relative to
+    notebook_dir, using longest-prefix match against NOTEBOOK_KERNEL_MAP."""
+    # Sort longest prefix first so subdirectory rules win.
+    for prefix in sorted(NOTEBOOK_KERNEL_MAP,
+                         key=len, reverse=True):
+        if rel_path == prefix or rel_path.startswith(prefix + '/'):
+            return NOTEBOOK_KERNEL_MAP[prefix]
+    return None
+
+
+def test_notebook_kernels():
+    """Every notebook in tested directories must use the correct kernel."""
+    bad = []
+    count = 0
+    for top in _SCAN_DIRS:
+        search_dir = f'{notebook_dir}/{top}'
+        for rel, kernel in CommonTests.find_notebooks(search_dir):
+            count += 1
+            full_rel = f'{top}/{rel}'
+            expected = _expected_kernel(full_rel)
+            if kernel != expected:
+                bad.append(
+                    f"  {full_rel}  ->  '{kernel}'"
+                    f" (expected '{expected}')")
+    assert count > 0, f"No notebooks found under {notebook_dir}"
+    assert not bad, (
+        "Notebooks with wrong kernel:\n" + "\n".join(bad)
+    )

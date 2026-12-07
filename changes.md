@@ -4,6 +4,9 @@ Copyright 2026, University of Maryland, All Rights Reserved
 
 # Latest Changes
 
+## 26.1204
+- (Hot fix): Fix mast-tutorial kernel name.
+
 ## 26.1203
 - Upgrade heasoft to 6.37.1.
 - Upgrade Julia to 1.10.14.

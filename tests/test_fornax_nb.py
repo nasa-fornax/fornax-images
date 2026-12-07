@@ -141,3 +141,18 @@ def test_run_notebooks(notebook):
             (f'{jupyter_root}/{jupyter_env}/bin/jupytext'
              f' --execute {nb_filename}')
         )
+
+
+@pytest.mark.parametrize("notebook", list(notebooks.keys()))
+def test_notebook_kernel(notebook):
+    """The notebook must reference its expected kernel."""
+    nb_file = notebooks[notebook]['file']
+    expected = notebooks[notebook]['env']
+    nb_path = f'{notebook_dir}/{nb_file}'
+    if nb_file.endswith('.ipynb'):
+        kernel = CommonTests._get_kernel_from_ipynb(nb_path)
+    else:
+        kernel = CommonTests._get_kernel_from_md(nb_path)
+    assert kernel == expected, (
+        f"{nb_file} has kernel '{kernel}', expected '{expected}'"
+    )
