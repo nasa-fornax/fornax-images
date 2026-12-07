@@ -19,9 +19,11 @@ RUN --mount=type=bind,from=env_core,source=/opt/,target=/tmp/opt \
  && cp -a /tmp/opt/envs/julia-* /opt/envs/ \
  && cp -a /tmp/opt/envs/python3 /opt/envs/ \
  && cp -a /tmp/opt/envs/python /opt/envs/ \
+ && rm -rf /opt/envs/base \
  && cp -a /tmp/opt/envs/base /opt/envs/ \
  && cp -ar /tmp/opt/envs/lock/requirements-python3.txt /opt/envs/lock/ \
- && cp -ar /tmp/opt/envs/lock/julia-* /opt/envs/lock/ \
+ && cp -ar /tmp/opt/envs/lock/base-lock.yml /opt/envs/lock/ \
+ && cp -ar /tmp/opt/envs/lock/julia* /opt/envs/lock/ \
  && cp -ar /tmp/opt/envs/lock/build-env-core /opt/envs/lock/ \
  && cp -a /tmp/opt/jupyter/share/jupyter/kernels/* /opt/jupyter/share/jupyter/kernels/
 
