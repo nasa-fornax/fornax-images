@@ -5,7 +5,8 @@ Copyright 2026, University of Maryland, All Rights Reserved
 # Latest Changes
 
 ## dev
-- 
+- Update fornax-labextension to 0.1.32:
+  - Add Webspec and info icons under Tools in the Launcher.
 
 ## 26.1204
 - (Hot fix): Fix mast-tutorial kernel name.
