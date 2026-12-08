@@ -155,13 +155,11 @@ def main():
     for ie, ami_endpoint in enumerate(ami_endpoints):
         logger.info(f'Calling endpoint {ie+1}')
         req = requests.post(ami_endpoint, json=params)
-
-    logger.info(f'status: {req.status_code}')
-    logger.info(f'text: {req.text}')
-
-    # raise for status != 200
-    if req.status_code != 200:
-        raise ValueError('Call returned with status != 200')
+        logger.info(f'status: {req.status_code}')
+        logger.info(f'text: {req.text}')
+        if req.status_code != 200:
+            raise ValueError(
+                f'Endpoint {ie+1} returned status {req.status_code}')
 
 
 if __name__ == '__main__':

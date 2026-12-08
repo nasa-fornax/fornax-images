@@ -2,6 +2,10 @@
 
 This repository builds Docker images for the [Fornax Platform](https://github.com/nasa-fornax/fornax-images) — JupyterHub computing environments for NASA science workflows. Read `GLOSSARY.md` for domain terminology before making changes.
 
+## Writing Style
+
+Be brief and to the point. Write in plain human language — no filler, no jargon walls, no restating what the user already knows. Say what changed, why, and what to watch out for. If a sentence doesn't add information, cut it.
+
 ## Repository Map
 
 ```
