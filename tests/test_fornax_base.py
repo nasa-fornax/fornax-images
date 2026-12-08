@@ -97,7 +97,8 @@ def test_setup_pip_env_unknown_arg():
     tmpdir = tempfile.mkdtemp()
     try:
         result = subprocess.run(
-            ['setup-pip-env', '--bogus'], capture_output=True, text=True, cwd=tmpdir
+            ['setup-pip-env', '--bogus'], capture_output=True,
+            text=True, cwd=tmpdir
         )
         assert result.returncode != 0
         assert 'Unknown argument' in result.stdout
@@ -111,7 +112,8 @@ def test_setup_pip_env_env_exists():
     tmpdir = tempfile.mkdtemp()
     env_path = os.path.join(env_dir, env_name)
     try:
-        with open(os.path.join(tmpdir, f'requirements-{env_name}.txt'), 'w') as f:
+        with open(os.path.join(tmpdir, f'requirements-{env_name}.txt'),
+                  'w') as f:
             f.write('pip\n')
         os.makedirs(env_path, exist_ok=True)
         result = subprocess.run(
@@ -142,7 +144,8 @@ def test_setup_conda_env_unknown_arg():
     tmpdir = tempfile.mkdtemp()
     try:
         result = subprocess.run(
-            ['setup-conda-env', '--bogus'], capture_output=True, text=True, cwd=tmpdir
+            ['setup-conda-env', '--bogus'], capture_output=True,
+            text=True, cwd=tmpdir
         )
         assert result.returncode != 0
         assert 'Unknown argument' in result.stdout
