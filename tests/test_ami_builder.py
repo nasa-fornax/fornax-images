@@ -1,5 +1,12 @@
 # Copyright 2026, University of Maryland, All Rights Reserved
 
+"""Tests for scripts/ami-builder.py — AMI build trigger.
+
+Covers the GitHub API date-tag lookup (get_image_date_tag) and the
+main CLI flow: input validation, endpoint posting, and payload structure.
+No network calls are made; all HTTP interactions are mocked.
+"""
+
 import unittest
 from unittest.mock import patch, MagicMock
 import sys
