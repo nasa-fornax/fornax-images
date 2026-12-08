@@ -11,7 +11,24 @@ from contextlib import redirect_stdout
 
 sys.path.insert(0, f'{os.path.dirname(__file__)}/../scripts/')
 from build import (Builder, DEFAULT_REPO,  # noqa: E402
-                   IMAGE_ORDER, SOFTWARE_IMAGES)
+                   IMAGE_ORDER, SOFTWARE_IMAGES, COMMON_FILES)
+
+import importlib.util  # noqa: E402
+import types  # noqa: E402
+import tempfile  # noqa: E402
+
+# Import _extract_env_vars from test_fornax_jupyter without triggering
+# container-only imports (test_fornax_nb)
+_fake_nb = types.ModuleType('test_fornax_nb')
+_fake_nb.notebook_dir = '/fake'
+sys.modules['test_fornax_nb'] = _fake_nb
+_spec = importlib.util.spec_from_file_location(
+    'test_fornax_jupyter',
+    os.path.join(os.path.dirname(__file__), 'test_fornax_jupyter.py')
+)
+_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_mod)
+_extract_env_vars = _mod._extract_env_vars
 
 
 class TestBuilder(unittest.TestCase):
@@ -387,3 +404,192 @@ class TestBuilder(unittest.TestCase):
             called_request.full_url,
             f"{self.default_args.ecr[0]}?image=fornax-jupyter&tag=main"
         )
+
+    @patch('build.shutil.copy')
+    @patch('build.os.path.exists', return_value=True)
+    def test_copy_common_files(self, mock_exists, mock_copy):
+        """Test copy_common_files copies for fornax-jupyter only."""
+        builder = Builder(self.default_args)
+
+        builder.copy_common_files('fornax-jupyter')
+        self.assertEqual(mock_copy.call_count, len(COMMON_FILES))
+        for f in COMMON_FILES:
+            mock_copy.assert_any_call(f, os.path.join('fornax-jupyter', f))
+
+        mock_copy.reset_mock()
+        builder.copy_common_files('fornax-base')
+        mock_copy.assert_not_called()
+
+    @patch('build.Builder.run')
+    @patch('build.Builder.copy_common_files')
+    def test_do_build_calls_copy_common_for_jupyter(
+            self, mock_copy, mock_run):
+        """Test do_build calls copy_common_files and cleans kernels
+        for fornax-jupyter."""
+        self.default_args.build = True
+        self.default_args.images = ['fornax-jupyter']
+        self.default_args.build_vars = []
+        builder = Builder(self.default_args)
+
+        builder.do_build('20260101_0000')
+
+        mock_copy.assert_called_with('fornax-jupyter')
+
+        cleanup_calls = [
+            c for c in mock_run.call_args_list
+            if 'rm -rf fornax-jupyter/kernels' in str(c)
+        ]
+        self.assertEqual(len(cleanup_calls), 1)
+
+    @patch('build.Builder.run')
+    @patch('build.Builder.copy_common_files')
+    def test_do_build_does_not_copy_common_for_non_jupyter(
+            self, mock_copy, mock_run):
+        """Test do_build does not call copy_common_files for non-jupyter."""
+        self.default_args.build = True
+        self.default_args.images = ['fornax-base']
+        self.default_args.build_vars = []
+        builder = Builder(self.default_args)
+
+        builder.do_build('20260101_0000')
+
+        mock_copy.assert_not_called()
+
+    @patch('build.Builder.run')
+    def test_do_export_locks_skips_non_matching(self, mock_run):
+        """Test do_export_locks skips images that aren't env-assets
+        or fornax-jupyter."""
+        self.default_args.export_locks = True
+        self.default_args.images = ['fornax-main']
+        builder = Builder(self.default_args)
+
+        builder.do_export_locks()
+
+        mock_run.assert_not_called()
+
+    @patch('build.Builder.run')
+    def test_do_retag_no_images_retags_all(self, mock_run):
+        """Test do_retag with empty images list retags all IMAGE_ORDER."""
+        self.default_args.retag = ['stable']
+        self.default_args.images = []
+        builder = Builder(self.default_args)
+
+        builder.do_retag()
+
+        # pull + tag + push per image
+        self.assertEqual(mock_run.call_count, 3 * len(IMAGE_ORDER))
+
+    def test_check_input_build_vars_empty_name_or_value(self):
+        """Test that build-vars with empty name or value raises."""
+        for bad_var in ['=value', 'name=']:
+            self.default_args.build_vars = bad_var
+            builder = Builder(self.default_args)
+            with self.assertRaises(ValueError):
+                builder.check_input()
+
+    def test_check_input_ecr_valid(self):
+        """Test that a valid https ECR endpoint passes validation."""
+        self.default_args.ecr = ['https://valid.endpoint.com']
+        builder = Builder(self.default_args)
+        builder.check_input()
+
+    @patch('build.urllib.request.urlopen')
+    def test_do_ecr_no_matching_images(self, mock_urlopen):
+        """Test do_ecr with non-ecr image does nothing."""
+        self.default_args.ecr = ['https://fake.endpoint.com']
+        self.default_args.images = ['fornax-base']
+        self.default_args.retag = None
+        builder = Builder(self.default_args)
+
+        builder.do_ecr()
+
+        mock_urlopen.assert_not_called()
+
+    @patch('build.urllib.request.urlopen')
+    def test_do_ecr_404_handled(self, mock_urlopen):
+        """Test do_ecr handles 404 gracefully without raising."""
+        self.default_args.ecr = ['https://fake.endpoint.com']
+        self.default_args.images = ['fornax-jupyter']
+        builder = Builder(self.default_args)
+
+        import urllib.error
+        mock_urlopen.side_effect = urllib.error.HTTPError(
+            url='https://fake.endpoint.com',
+            code=404,
+            msg='Not Found',
+            hdrs={},
+            fp=None
+        )
+
+        builder.do_ecr()
+
+
+class TestExtractEnvVars(unittest.TestCase):
+
+    def _write_dockerfile(self, content):
+        """Write content to a temp file and return its path."""
+        f = tempfile.NamedTemporaryFile(
+            mode='w', suffix='.Dockerfile', delete=False)
+        f.write(content)
+        f.close()
+        return f.name
+
+    def tearDown(self):
+        pass
+
+    def test_simple_key_value(self):
+        path = self._write_dockerfile('ENV FOO=bar\n')
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': 'bar'})
+        finally:
+            os.unlink(path)
+
+    def test_multiple_key_values(self):
+        path = self._write_dockerfile('ENV FOO=bar BAZ=qux\n')
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': 'bar', 'BAZ': 'qux'})
+        finally:
+            os.unlink(path)
+
+    def test_legacy_format(self):
+        path = self._write_dockerfile('ENV FOO bar baz\n')
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': 'bar baz'})
+        finally:
+            os.unlink(path)
+
+    def test_quoted_value(self):
+        path = self._write_dockerfile('ENV FOO="hello world"\n')
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': 'hello world'})
+        finally:
+            os.unlink(path)
+
+    def test_multiline_continuation(self):
+        path = self._write_dockerfile('ENV FOO=bar \\\n    BAZ=qux\n')
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': 'bar', 'BAZ': 'qux'})
+        finally:
+            os.unlink(path)
+
+    def test_ignores_comments_and_non_env(self):
+        content = '# comment\nRUN echo hello\nENV FOO=bar\n'
+        path = self._write_dockerfile(content)
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': 'bar'})
+        finally:
+            os.unlink(path)
+
+    def test_empty_legacy_value(self):
+        path = self._write_dockerfile('ENV FOO\n')
+        try:
+            result = _extract_env_vars(path)
+            self.assertEqual(result, {'FOO': ''})
+        finally:
+            os.unlink(path)

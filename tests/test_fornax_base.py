@@ -3,6 +3,8 @@
 import sys
 import os
 import shutil
+import subprocess
+import tempfile
 import pytest
 from pathlib import Path
 
@@ -77,3 +79,93 @@ def test_support_data_dirs():
     assert data_dir.exists()
     assert data_dir.is_symlink()
     assert data_dir.resolve() == mount_dir
+
+
+def test_setup_pip_env_no_files():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        result = subprocess.run(
+            ['setup-pip-env'], capture_output=True, text=True, cwd=tmpdir
+        )
+        assert result.returncode == 0
+        assert 'No requirements' in result.stdout
+    finally:
+        shutil.rmtree(tmpdir)
+
+
+def test_setup_pip_env_unknown_arg():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        result = subprocess.run(
+            ['setup-pip-env', '--bogus'], capture_output=True, text=True, cwd=tmpdir
+        )
+        assert result.returncode != 0
+        assert 'Unknown argument' in result.stdout
+    finally:
+        shutil.rmtree(tmpdir)
+
+
+def test_setup_pip_env_env_exists():
+    env_dir = os.environ.get('ENV_DIR', '/opt/envs')
+    env_name = '_test_exists_pip'
+    tmpdir = tempfile.mkdtemp()
+    env_path = os.path.join(env_dir, env_name)
+    try:
+        with open(os.path.join(tmpdir, f'requirements-{env_name}.txt'), 'w') as f:
+            f.write('pip\n')
+        os.makedirs(env_path, exist_ok=True)
+        result = subprocess.run(
+            ['setup-pip-env'], input='y\n',
+            capture_output=True, text=True, cwd=tmpdir
+        )
+        assert result.returncode != 0
+        assert 'ERROR' in result.stdout or 'ERROR' in result.stderr
+    finally:
+        if os.path.exists(env_path):
+            shutil.rmtree(env_path)
+        shutil.rmtree(tmpdir)
+
+
+def test_setup_conda_env_no_files():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        result = subprocess.run(
+            ['setup-conda-env'], capture_output=True, text=True, cwd=tmpdir
+        )
+        assert result.returncode == 0
+        assert 'No conda' in result.stdout
+    finally:
+        shutil.rmtree(tmpdir)
+
+
+def test_setup_conda_env_unknown_arg():
+    tmpdir = tempfile.mkdtemp()
+    try:
+        result = subprocess.run(
+            ['setup-conda-env', '--bogus'], capture_output=True, text=True, cwd=tmpdir
+        )
+        assert result.returncode != 0
+        assert 'Unknown argument' in result.stdout
+    finally:
+        shutil.rmtree(tmpdir)
+
+
+def test_setup_conda_env_env_exists():
+    env_dir = os.environ.get('ENV_DIR', '/opt/envs')
+    env_name = '_test_exists_conda'
+    tmpdir = tempfile.mkdtemp()
+    env_path = os.path.join(env_dir, env_name)
+    try:
+        with open(os.path.join(tmpdir, f'conda-{env_name}.yml'), 'w') as f:
+            f.write(f'name: {env_name}\ndependencies:\n  - pip\n')
+        os.makedirs(env_path, exist_ok=True)
+        result = subprocess.run(
+            ['setup-conda-env'], input='y\n',
+            capture_output=True, text=True, cwd=tmpdir
+        )
+        assert result.returncode != 0
+        assert 'ERROR' in result.stdout or 'ERROR' in result.stderr
+    finally:
+        if os.path.exists(env_path):
+            shutil.rmtree(env_path)
+        shutil.rmtree(tmpdir)

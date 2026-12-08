@@ -5,7 +5,7 @@ name: Run tests for the build scripts
 on:
   push:
     branches-ignore: ['releases/**']
-    paths: ['scripts/**', 'tests/test_build_code.py']
+    paths: ['scripts/**', 'tests/test_build_code.py', 'tests/test_ami_builder.py', 'tests/test_locks_index.py']
 
 jobs:
   run-tests:
@@ -24,5 +24,5 @@ jobs:
       - name: Run builder tests
         id: test
         run: |
-           pip install pytest
-           pytest -v tests/test_build_code.py
+           pip install pytest requests
+           pytest -v tests/test_build_code.py tests/test_ami_builder.py tests/test_locks_index.py
