@@ -64,7 +64,8 @@ COPY scripts/misc-setup.sh /usr/local/bin/before-notebook.d/
 # notebook-intelligence skills
 RUN mkdir -p $JUPYTER_DIR/share/nbi
 COPY scripts/nbi-skill-manifest.yaml $JUPYTER_DIR/share/nbi/nbi-skill-manifest.yaml
-ENV NBI_SKILLS_MANIFEST="$JUPYTER_DIR/share/nbi/nbi-skill-manifest.yaml"
+ENV NBI_SKILLS_MANIFEST="$JUPYTER_DIR/share/nbi/nbi-skill-manifest.yaml" \
+    NBI_TOUR_DISABLED=1
 
 # add a build version
 ARG BUILD_VERSION=0
