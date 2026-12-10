@@ -7,6 +7,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
 ## dev
 - Update fornax-labextension to 0.1.32:
   - Add Webspec and info icons under Tools in the Launcher.
+- Add a symlink to `/collaboration` in the home directory.
 - Add jupyter-ai extension along with HEASARC MCP.
 
 ## 26.1204

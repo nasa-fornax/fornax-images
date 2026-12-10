@@ -60,4 +60,8 @@ fi
 if [[ ! -e /home/$NB_USER/scratch && ! -L /home/$NB_USER/scratch && -d /scratch ]]; then
     ln -s /scratch /home/$NB_USER/
 fi
+## Create a symlink to /collaboration in $HOME
+if [[ ! -e /home/$NB_USER/collaboration && ! -L /home/$NB_USER/collaboration && -d /collaboration ]]; then
+    ln -s /collaboration /home/$NB_USER/
+fi
 ## ------------------------------------ ##
