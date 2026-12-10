@@ -36,7 +36,32 @@ if [ -f "$fname" ]; then
 fi
 ## ------------------------------ ##
 
-## Rebuild jupyter lab cache ##
-(timeout 20s start-notebook.py || true)
-## ------------------------- ##
+## ADD HEASARC MCP ##
+NBI_DIR=$JUPYTER_DIR/share/jupyter/nbi/
+mkdir -p $NBI_DIR
+cat <<EOF > $NBI_DIR/mcp.json
+{
+  "mcpServers": {
+    "heasarc": {
+      "command": "/opt/jupyter/bin/heasarc-mcp-server",
+      "args": [
+        "--transport",
+        "stdio"
+      ],
+      "env": {}
+    }
+  }
+}
+EOF
+cat <<EOF >> $NBI_DIR/config.json
+{
+  "mcp_server_settings": {
+    "heasarc": {
+      "disabled": false,
+      "disabled_tools": []
+    }
+  }
+}
+EOF
+## ------- ##
 

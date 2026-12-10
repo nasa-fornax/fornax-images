@@ -19,9 +19,10 @@ sidecar >= 0.8.1
 bqplot>=0.12.45,<0.13
 jdaviz >= 5.1
 anywidget
+# ai
+notebook-intelligence
 # jupyter-ai
-jupyter-ai
+# jupyter-ai-jupyternaut
+# jupyter-ai-claude-code 
+# jupyter-ai-persona-manager
 https://heasarc.gsfc.nasa.gov/azoghbi/.pip/heasarc_mcp.tar.gz
-jupyter-ai-jupyternaut
-jupyter-ai-claude-code 
-jupyter-ai-persona-manager
