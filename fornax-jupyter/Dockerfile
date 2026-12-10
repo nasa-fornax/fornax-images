@@ -61,6 +61,11 @@ COPY --chown=$NB_UID:$NB_GID --from=assets /kernels /opt/jupyter/share/jupyter/k
 # copy other setup scripts
 COPY scripts/misc-setup.sh /usr/local/bin/before-notebook.d/
 
+# notebook-intelligence skills
+RUN mkdir -p $JUPYTER_DIR/share/nbi
+COPY scripts/nbi-skill-manifest.yaml $JUPYTER_DIR/share/nbi/nbi-skill-manifest.yaml
+ENV NBI_SKILLS_MANIFEST="$JUPYTER_DIR/share/nbi/nbi-skill-manifest.yaml"
+
 # add a build version
 ARG BUILD_VERSION=0
 RUN IFS=: read -r name ver <<< "$BUILD_VERSION" && echo "$ver" >> /opt/build-$name
