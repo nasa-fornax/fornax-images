@@ -22,6 +22,10 @@ case "$choice" in
         repo="https://github.com/nasa-fornax/fornax-demo-notebooks.git"
         branch="deployed_notebooks"
         ;;
+    fornax-howtos)
+        repo="https://github.com/nasa-fornax/fornax-howtos.git"
+        branch="deployed_notebooks"
+        ;;
     irsa)
         repo="https://github.com/Caltech-IPAC/irsa-tutorials.git"
         branch="deploy_to_fornax"
@@ -61,6 +65,14 @@ git clone --branch $branch --single-branch --depth 1 $repo
 rm -rf $name/.git
 echo "+++++ Done with $name!"
 
+# fix subforlder in fornax-howtos
+if [ "$choice" == "fornax-howtos" ]; then
+    cd $NOTEBOOK_DIR
+    if [ -d fornax-howtos/tutorials ]; then
+        mv fornax-howtos/tutorials/* fornax-howtos/
+        rm -r fornax-howtos/tutorials
+    fi
+fi
 
 # fix subforlder in irsa-tutorials
 if [ "$choice" == "irsa" ]; then

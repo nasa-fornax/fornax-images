@@ -11,6 +11,10 @@ manifests = {
         'folder': 'fornax-demo-notebooks/',
         'manifest': 'fornax-manifest.txt',
     },
+    'howto': {
+        'folder': 'fornax-howtos/',
+        'manifest': 'notebook_metadata.yml',
+    },
     'irsa': {
         'folder': 'irsa-tutorials',
         'manifest': 'notebook_metadata.yml',
@@ -58,6 +62,28 @@ class Parser:
         with open(manifest) as fp:
             lines = fp.readlines()
         return Parser.std_parse(lines, 'multi')
+
+    def parse_howto(manifest):
+        """Parse Howto manifest"""
+        dir_name = manifests['howto']['folder']
+        with open(manifest) as fp:
+            desc = yaml.load(fp, Loader=Loader)
+        nb_desc = {}
+        for nb in desc:
+            section = nb['section']
+            path = nb['file'].replace('tutorials/', '')
+            description = nb['description']
+            title = nb['title']
+            if section not in nb_desc:
+                nb_desc[section] = []
+            nb_desc[section].append(
+                f'   - [{title}]({dir_name}/{path}): {description}')
+
+        md_desc = '\n'.join([
+            f'- {cat}:\n' +
+            ('\n'.join(vals)) for cat, vals in nb_desc.items()
+        ])
+        return md_desc
 
     def parse_irsa(manifest):
         """Parse IRSA manifest"""

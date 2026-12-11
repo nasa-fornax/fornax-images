@@ -33,6 +33,20 @@ These are the currently available Fornax notebooks:
 
 ---
 
+### Fornax Howtos:
+This collection houses hands-on, “how-to” notebooks for working effectively
+on the Fornax Science Console. Tutorials in this repo focus on topics common to many Fornax users.
+
+- Run them inside: `~/fornax-notebooks/fornax-howtos`.
+- Browser the [rendered pre-run version](#fornax-command:fornax:web-tab-fornax-howtos).
+- The [source](https://github.com/nasa-fornax/fornax-howtos) and [renderd](https://nasa-fornax.github.io/fornax-howtos/) repo on github.
+
+These are the currently available Fornax How to notebooks:
+
+<!-- HOWTO_NOTEBOOKS -->
+
+---
+
 ### IRSA Tutorials:
 Notebook tutorials that demonstrate access methods and techniques for working with data
 served by the [NASA/IPAC Infrared Science Archive (IRSA)](https://irsa.ipac.caltech.edu/frontpage/).
