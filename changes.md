@@ -9,6 +9,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
   - Add Webspec and info icons under Tools in the Launcher.
 - Add a symlink to `/collaboration` in the home directory.
 - Add notebook-intelligence extension along with HEASARC MCP.
+- Pre-install copilot and claude CLI.
 
 ## 26.1204
 - (Hot fix): Fix mast-tutorial kernel name.
