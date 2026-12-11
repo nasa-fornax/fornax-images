@@ -33,6 +33,7 @@ channels:
 dependencies:
   - python=$PYTHON_VERSION
   - heasoft=6.37.*
+  - xspec-compilers
   - uncompresspy
   - lynx
   - pip
