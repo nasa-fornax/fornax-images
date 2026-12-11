@@ -12,7 +12,6 @@ https://heasarc.gsfc.nasa.gov/azoghbi/pip/fviewer_labextension.tar.gz
 https://heasarc.gsfc.nasa.gov/azoghbi/pip/xspec_extension.tar.gz
 https://github.com/nasa-fornax/fornax-labextension/releases/download/0.1.32/fornax_labextension-0.1.32.tar.gz
 pip
-# notebook-intelligence
 # MAST
 motorcycle >= 0.1.2
 sidecar >= 0.8.1
@@ -21,8 +20,4 @@ jdaviz >= 5.1
 anywidget
 # ai
 notebook-intelligence
-# jupyter-ai
-# jupyter-ai-jupyternaut
-# jupyter-ai-claude-code 
-# jupyter-ai-persona-manager
 https://heasarc.gsfc.nasa.gov/azoghbi/.pip/heasarc_mcp.tar.gz
