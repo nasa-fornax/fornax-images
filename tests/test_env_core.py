@@ -67,7 +67,8 @@ def test_r():
 
 def test_base_tools_exist():
     for tool in [
-        'vim', 'code-server', 'tectonic', 'zip', 'gcc', 'g++', 'gfortran'
+        'vim', 'code-server', 'tectonic', 'zip', 'gcc', 'g++', 'gfortran',
+        'claude', 'copilot'
     ]:
         if not shutil.which(tool):
             pytest.fail(f'base tool {tool} cannot run')
