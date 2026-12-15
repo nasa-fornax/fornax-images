@@ -16,10 +16,9 @@ fornax-base/           # Shared base with ONBUILD triggers — all other images 
 └── Dockerfile         # ⚠️ DANGER ZONE — ONBUILD triggers affect every downstream image
 
 env-core/              # Core Python, R, Julia environments
-env-heasoft/           # HEASoft environment
+env-heasoft/           # HEASoft + SAS + ESAS environment
 env-ciao/              # CIAO environment
 env-fermi/             # Fermi tools environment
-env-sas/               # SAS environment (depends on env-heasoft)
 env-assets/            # Scratch-based collector — gathers notebooks, kernels, lock files
 
 fornax-nb/             # Demo notebook environments
@@ -50,7 +49,7 @@ GLOSSARY.md            # Domain terminology — read this first
 jupyter-base → fornax-base → ┬─ env-core ──────────┐
                               ├─ fornax-nb ─────────┤
                               ├─ archive-nb ────────┤
-                              ├─ env-heasoft → env-sas ─┤
+                              ├─ env-heasoft ───────┤
                               ├─ env-ciao ──────────┤
                               ├─ env-fermi ─────────┤
                               ├─ fornax-main (legacy)┤
@@ -59,7 +58,7 @@ jupyter-base → fornax-base → ┬─ env-core ──────────�
                                                 env-assets → fornax-jupyter
 ```
 
-All science environment images build in parallel after `fornax-base`, except `env-sas` which requires `env-heasoft` first. After all complete, `env-assets` collects artifacts, then `fornax-jupyter` is built last.
+All science environment images build in parallel after `fornax-base`. After all complete, `env-assets` collects artifacts, then `fornax-jupyter` is built last.
 
 ## Build System
 

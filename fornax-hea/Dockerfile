@@ -6,7 +6,6 @@ ARG REPOSITORY=ghcr.io/nasa-fornax/fornax-images
 FROM ${REPOSITORY}/env-heasoft:${BASE_TAG} AS env_heasoft
 FROM ${REPOSITORY}/env-ciao:${BASE_TAG} AS env_ciao
 FROM ${REPOSITORY}/env-fermi:${BASE_TAG} AS env_fermi
-FROM ${REPOSITORY}/env-sas:${BASE_TAG} AS env_sas
 FROM ${REPOSITORY}/fornax-base:${BASE_TAG}
 
 
@@ -18,12 +17,15 @@ LABEL org.opencontainers.image.authors="Fornax Project"
 # Copy from env-heasoft #
 RUN --mount=type=bind,from=env_heasoft,source=/opt/,target=/tmp/opt \
     cp -a /tmp/opt/envs/heasoft /opt/envs/ \
+ && ln -s /opt/envs/heasoft /opt/envs/sas \
  && cp -a /tmp/opt/envs/lock/heasoft-lock.yml /opt/envs/lock/ \
  && cp -a /tmp/opt/envs/lock/build-env-heasoft /opt/envs/lock/ \
  && cp -a /tmp/opt/jupyter/share/jupyter/kernels/heasoft /opt/jupyter/share/jupyter/kernels/
 
 RUN --mount=type=bind,from=env_heasoft,source=$SUPPORT_DATA_MOUNT/,target=/tmp/$SUPPORT_DATA_MOUNT \
-    cp -a /tmp/$SUPPORT_DATA_MOUNT/heasoft-* $SUPPORT_DATA_MOUNT/
+    cp -a /tmp/$SUPPORT_DATA_MOUNT/heasoft-* $SUPPORT_DATA_MOUNT/ \
+ && cp -a /tmp/$SUPPORT_DATA_MOUNT/xmmsas-* $SUPPORT_DATA_MOUNT/
+
  
 
 ENV DEFAULT_ENV=heasoft
@@ -49,15 +51,4 @@ RUN --mount=type=bind,from=env_fermi,source=/opt/,target=/tmp/opt \
 
 RUN --mount=type=bind,from=env_fermi,source=$SUPPORT_DATA_MOUNT/,target=/tmp/$SUPPORT_DATA_MOUNT \
     cp -a /tmp/$SUPPORT_DATA_MOUNT/fermitools-* $SUPPORT_DATA_MOUNT/
-# ------------------- #
-
-# Copy from env-sas #
-RUN --mount=type=bind,from=env_sas,source=/opt/,target=/tmp/opt \
-    cp -a /tmp/opt/envs/sas /opt/envs/ \
- && cp -a /tmp/opt/envs/lock/sas-lock.yml /opt/envs/lock/ \
- && cp -a /tmp/opt/envs/lock/build-env-sas /opt/envs/lock/ \
- && cp -a /tmp/opt/jupyter/share/jupyter/kernels/sas /opt/jupyter/share/jupyter/kernels/ 
-
-RUN --mount=type=bind,from=env_sas,source=$SUPPORT_DATA_MOUNT/,target=/tmp/$SUPPORT_DATA_MOUNT \
-    cp -a /tmp/$SUPPORT_DATA_MOUNT/xmmsas-* $SUPPORT_DATA_MOUNT/
 # ------------------- #

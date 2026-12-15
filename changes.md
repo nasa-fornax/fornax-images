@@ -6,6 +6,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
 
 ## dev
 - Add how-to notebooks to ~/fornax-notebooks
+- Merge the XMM sas environment to heasoft. A symlink sas -> heasoft is added for backward compatibility. The user does not change code.
 - Update fornax-labextension to 0.1.32:
   - Add Webspec and info icons under Tools in the Launcher.
 - Add a symlink to `/collaboration` in the home directory.

@@ -21,7 +21,6 @@ IMAGE_ORDER = (
     'env-heasoft',
     'env-ciao',
     'env-fermi',
-    'env-sas',
     'env-assets',
     'fornax-main',
     'fornax-hea',

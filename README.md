@@ -79,7 +79,8 @@ defined in `fornax-base/Dockerfile`, which include:
 - `fornax-jupyter`: Final Jupyter deployment image that assembles all environments
   and includes Jupyter settings (`overrides.json`) and server configuration.
 
-- `env-*` (e.g. `env-core`, `env-heasoft`, `env-ciao`, `env-fermi`, `env-sas`, `env-assets`):
+- `env-*` (e.g. `env-core`, `env-heasoft`, `env-ciao`, `env-fermi`, `env-assets`):
   Intermediate images that build individual software environments. These are used as
   build sources by the final images (`fornax-main`, `fornax-hea`, `fornax-jupyter`).
+  `env-heasoft` includes both HEASoft and SAS and eSAS for eRosita.
 
