@@ -104,3 +104,11 @@ def test_data_dir_sas():
     # check for symlinks
     assert os.path.exists(f'{sas_dir}/{dirname}/lib/data')
     assert os.path.islink(f'{sas_dir}/{dirname}/lib/data')
+
+
+# ----------------------- #
+# tests for esas
+
+
+def test_srctool_version():
+    subprocess.check_call(["srctool", "--version"])
