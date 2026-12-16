@@ -21,27 +21,27 @@ notebooks = {
     },
     'light_curve_classifier': {
         'file': 'fornax-demo-notebooks/light_curves/light_curve_classifier.md',
-        'env': 'py-light_curve_classifier'
+        'env': 'py-demo_notebooks'
     },
     'light_curve_collector': {
         'file': 'fornax-demo-notebooks/light_curves/light_curve_collector.md',
-        'env': 'py-light_curve_collector'
+        'env': 'py-demo_notebooks'
     },
     'scale_up': {
         'file': 'fornax-demo-notebooks/light_curves/scale_up.md',
-        'env': 'py-scale_up'
+        'env': 'py-demo_notebooks'
     },
     'ml_agnzoo': {
         'file': 'fornax-demo-notebooks/light_curves/ML_AGNzoo.md',
-        'env': 'py-ml_agnzoo'
+        'env': 'py-demo_notebooks'
     },
     'spectra_collector': {
         'file': 'fornax-demo-notebooks/spectroscopy/spectra_collector.md',
-        'env': 'py-spectra_collector'
+        'env': 'py-demo_notebooks'
     },
     'ztf_ps1_crossmatch': {
         'file': 'fornax-demo-notebooks/crossmatch/ztf_ps1_crossmatch.md',
-        'env': 'py-ztf_ps1_crossmatch'
+        'env': 'py-demo_notebooks'
     }
 }
 
