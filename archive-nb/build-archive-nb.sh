@@ -32,12 +32,21 @@ for nb in `find . -name '*.md'`; do
 done
 
 # SPHEREx is special
+cd $NOTEBOOK_DIR/irsa-tutorials
 cd spherex/spherex_source_discovery
 mv conda-spherex_sdt.yml conda-py-spherex_sdt.yml
 setup-conda-env <<< yes
 
 nb=spherex_source_discovery_tool_demo.md
 $JUPYTER_DIR/bin/jupytext --set-kernel py-spherex_sdt $nb
+# --- #
+cd $NOTEBOOK_DIR/irsa-tutorials
+cd spherex/spherex_spectrophotometry
+mv conda-spherex_spt.yml conda-py-spherex_spt.yml
+setup-conda-env <<< yes
+
+nb=spherex_spectrophotometry_tool.md
+$JUPYTER_DIR/bin/jupytext --set-kernel py-spherex_spt $nb
 ## -------- END IRSA notebooks -------- ##
 
 

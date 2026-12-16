@@ -52,6 +52,7 @@ def test_check_packages():
 NOTEBOOK_KERNEL_MAP = {
     'irsa-tutorials': 'irsa-tutorials',
     'irsa-tutorials/spherex/spherex_source_discovery': 'py-spherex_sdt',
+    'irsa-tutorials/spherex/spherex_spectrophotometry': 'py-spherex_spt',
     'mast-tutorials': 'mast-tutorials',
 }
 
