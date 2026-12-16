@@ -8,11 +8,11 @@ from yaml import Loader
 
 manifests = {
     'multi': {
-        'folder': 'fornax-demo-notebooks/',
-        'manifest': 'fornax-manifest.txt',
+        'folder': 'fornax-demo-notebooks',
+        'manifest': 'notebook_metadata.yml',
     },
     'howto': {
-        'folder': 'fornax-howtos/',
+        'folder': 'fornax-howtos',
         'manifest': 'notebook_metadata.yml',
     },
     'irsa': {
@@ -57,55 +57,41 @@ class Parser:
 
         return md_desc
 
+    def _parse_std_yaml(manifest, dir_name):
+        """Parse standard yaml manifest"""
+        with open(manifest) as fp:
+            desc = yaml.load(fp, Loader=Loader)
+        nb_desc = {}
+        for nb in desc:
+            section = nb['section']
+            path = nb['file'].replace('tutorials/', '')
+            description = nb['description']
+            title = nb['title']
+            if section not in nb_desc:
+                nb_desc[section] = []
+            nb_desc[section].append(
+                f'   - [{title}]({dir_name}/{path}): {description}')
+
+        md_desc = '\n'.join([
+            f'- {cat}:\n' +
+            ('\n'.join(vals)) for cat, vals in nb_desc.items()
+        ])
+        return md_desc
+
     def parse_multi(manifest):
         """Parse Multi-archive manifest"""
-        with open(manifest) as fp:
-            lines = fp.readlines()
-        return Parser.std_parse(lines, 'multi')
+        dir_name = manifests['multi']['folder']
+        return Parser._parse_std_yaml(manifest, dir_name)
 
     def parse_howto(manifest):
         """Parse Howto manifest"""
         dir_name = manifests['howto']['folder']
-        with open(manifest) as fp:
-            desc = yaml.load(fp, Loader=Loader)
-        nb_desc = {}
-        for nb in desc:
-            section = nb['section']
-            path = nb['file'].replace('tutorials/', '')
-            description = nb['description']
-            title = nb['title']
-            if section not in nb_desc:
-                nb_desc[section] = []
-            nb_desc[section].append(
-                f'   - [{title}]({dir_name}/{path}): {description}')
-
-        md_desc = '\n'.join([
-            f'- {cat}:\n' +
-            ('\n'.join(vals)) for cat, vals in nb_desc.items()
-        ])
-        return md_desc
+        return Parser._parse_std_yaml(manifest, dir_name)
 
     def parse_irsa(manifest):
         """Parse IRSA manifest"""
         dir_name = manifests['irsa']['folder']
-        with open(manifest) as fp:
-            desc = yaml.load(fp, Loader=Loader)
-        nb_desc = {}
-        for nb in desc:
-            section = nb['section']
-            path = nb['file'].replace('tutorials/', '')
-            description = nb['description']
-            title = nb['title']
-            if section not in nb_desc:
-                nb_desc[section] = []
-            nb_desc[section].append(
-                f'   - [{title}]({dir_name}/{path}): {description}')
-
-        md_desc = '\n'.join([
-            f'- {cat}:\n' +
-            ('\n'.join(vals)) for cat, vals in nb_desc.items()
-        ])
-        return md_desc
+        return Parser._parse_std_yaml(manifest, dir_name)
 
     def parse_heasarc(manifest):
         """Parse HEASARC manifest"""

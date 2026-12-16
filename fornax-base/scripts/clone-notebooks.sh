@@ -104,20 +104,6 @@ if [ "$choice" == "heasarc" ]; then
     find . -type f -name '*.ipynb' -delete
 fi
 
-# add fornax-main manifest
-if [ "$choice" == "fornax" ]; then
-    cd $NOTEBOOK_DIR
-    cat <<EOF > fornax-demo-notebooks/fornax-manifest.txt
-crossmatch/ztf_ps1_crossmatch.md: Cross-Match ZTF and Pan-STARRS using LSDB
-forced_photometry/multiband_photometry.md: Automated Multiband Forced Photometry on Large Datasets
-light_curves/ML_AGNzoo.md: AGN Zoo, Comparison of AGN seleceted different metrics
-light_curves/light_curve_classifier.md: Light Curve Classifer
-light_curves/light_curve_collector.md: Make Multi-wavelength light curves using archival data.
-light_curves/scale_up.md: Make Multi-wavelength light Curves for Large Samples
-spectroscopy/spectra_collector.md: Extract Multi-wavelength Spectroscopy From Archival Data
-EOF
-fi
-
 
 # Now make the notebooks files read-only, and the folders group-writable
 find $name -type f -exec chmod 444 {} +
