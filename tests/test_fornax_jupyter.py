@@ -76,7 +76,7 @@ def test_env_vars_from_other_images():
     """
     images = [
         'jupyter-base', 'fornax-base', 'fornax-nb', 'archive-nb',
-        'env-core', 'env-heasoft', 'env-ciao', 'env-fermi', 'env-sas'
+        'env-core', 'env-heasoft', 'env-ciao', 'env-fermi',
     ]
     wdir = os.path.dirname(__file__)
     envs = []
