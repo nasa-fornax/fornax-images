@@ -12,6 +12,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
 - Upgrade fermi-tools to 2.5.4.
 - Update fornax-labextension to 0.1.32:
   - Add Webspec and info icons under Tools in the Launcher.
+  - Add Xspec plotting tool to the launcher.
 - Add a symlink to `/collaboration` in the home directory.
 - Add notebook-intelligence extension along with HEASARC MCP.
 - Pre-install copilot and claude CLI.
