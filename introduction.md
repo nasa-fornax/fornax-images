@@ -25,7 +25,7 @@ The common goals of the notebooks are the usage of archival data from all NASA a
 
 - Run them inside: `~/fornax-notebooks/fornax-demo-notebooks`.
 - Browser the [rendered pre-run version](#fornax-command:fornax:web-tab-fornax-nb).
-- The [source](https://github.com/nasa-fornax/fornax-demo-notebooks) and [renderd](https://nasa-fornax.github.io/fornax-demo-notebooks/) repo on github.
+- The [source](https://github.com/nasa-fornax/fornax-demo-notebooks) and [rendered](https://nasa-fornax.github.io/fornax-demo-notebooks/) repo on github.
 
 These are the currently available Fornax notebooks:
 
@@ -39,7 +39,7 @@ on the Fornax Science Console. Tutorials in this repo focus on topics common to 
 
 - Run them inside: `~/fornax-notebooks/fornax-howtos`.
 - Browser the [rendered pre-run version](#fornax-command:fornax:web-tab-fornax-howtos).
-- The [source](https://github.com/nasa-fornax/fornax-howtos) and [renderd](https://nasa-fornax.github.io/fornax-howtos/) repo on github.
+- The [source](https://github.com/nasa-fornax/fornax-howtos) and [rendered](https://nasa-fornax.github.io/fornax-howtos/) repo on github.
 
 These are the currently available Fornax How to notebooks:
 
@@ -55,7 +55,7 @@ working with catalogs in Parquet format, visualizing with Firefly, and general o
 
 - Run them inside: `~/fornax-notebooks/irsa-tutorials`.
 - Browser the [rendered pre-run version](#fornax-command:fornax:web-tab-irsa-nb).
-- The [source](https://github.com/Caltech-IPAC/irsa-tutorials/) and [renderd](https://caltech-ipac.github.io/irsa-tutorials/) repo on github.
+- The [source](https://github.com/Caltech-IPAC/irsa-tutorials/) and [rendered](https://caltech-ipac.github.io/irsa-tutorials/) repo on github.
 
 These are the currently available IRSA notebooks:
 
@@ -70,7 +70,7 @@ They cover archive services as well as mission-specific data analyses.
 
 - Run them inside: `~/fornax-notebooks/heasarc-tutorials`.
 - Browser the [rendered pre-run version](#fornax-command:fornax:web-tab-heasarc-nb).
-- The [source](https://github.com/heasarc/heasarc-tutorials) and [renderd](https://heasarc.github.io/heasarc-tutorials/) repo on github.
+- The [source](https://github.com/heasarc/heasarc-tutorials) and [rendered](https://heasarc.github.io/heasarc-tutorials/) repo on github.
 
 These are the currently available HEASARC notebooks:
 
@@ -85,7 +85,7 @@ that demonstrate methods of acccessing and analyzing data from the the
 
 - Run them inside: `~/fornax-notebooks/mast-tutorials`.
 - Browser the [rendered pre-run version](#fornax-command:fornax:web-tab-mast-nb).
-- The [source](https://github.com/spacetelescope/mast_notebooks) and [renderd](https://spacetelescope.github.io/mast_notebooks/) repo on github.
+- The [source](https://github.com/spacetelescope/mast_notebooks) and [rendered](https://spacetelescope.github.io/mast_notebooks/) repo on github.
 
 These are the currently available MAST notebooks:
 
