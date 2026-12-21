@@ -187,3 +187,10 @@ c.ServerApp.tornado_settings = {
 # ensure jupytext metadata is saved
 c.ContentsManager.default_notebook_metadata_filter = "all"
 c.ContentsManager.default_cell_metadata_filter = "all"
+
+# Set the root to the top of the file system so links in the symlinked
+# ~/fornax-notebooks have accessible urls. (https://github.com/nasa-fornax/fornax-images/issues/245)
+c.ServerApp.root_dir = '/'
+
+# the default location is the user's home directory
+c.ServerApp.preferred_dir = os.environ.get('HOME', f"/home/{os.environ.get('NB_USER', 'jovyan')}")
