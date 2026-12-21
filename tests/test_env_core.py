@@ -72,3 +72,9 @@ def test_base_tools_exist():
     ]:
         if not shutil.which(tool):
             pytest.fail(f'base tool {tool} cannot run')
+
+
+def test_base_imports():
+    """Test critical imports for python3"""
+    # used by s3archive
+    import click  # noqa: F401
