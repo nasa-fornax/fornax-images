@@ -17,6 +17,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
 - Add notebook-intelligence extension along with HEASARC MCP.
 - Pre-install copilot and claude CLI.
 - Add xspec-compilers to the heasoft environment for xspec local models.
+- Upgrade fviewer to 0.5.2 with more plotting features.
 
 ## 26.1204
 - (Hot fix): Fix mast-tutorial kernel name.
