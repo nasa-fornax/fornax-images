@@ -28,6 +28,38 @@ def read_int(paths, default=None):
     return default
 
 
+def read_reclaimable():
+    """Return safely reclaimable file cache in bytes (handles cgroup v2 & v1).
+    cgroup memory usage includes Linux page cache that the kernel will
+    automatically drop under memory pressure before triggering OOM."""
+    p_v2 = Path('/sys/fs/cgroup/memory.stat')
+    if p_v2.exists():
+        try:
+            # inactive_file is unused page cache (excludes anon and tmpfs/shmem).
+            # Subtract dirty/writeback pages since unflushed writes cannot be
+            # reclaimed until written to disk.
+            stats = {k: int(v) for line in p_v2.read_text().splitlines()
+                     if len(line.split()) == 2 for k, v in [line.split()]}
+            reclaimable = (stats.get('inactive_file', 0)
+                           - stats.get('file_dirty', 0)
+                           - stats.get('file_writeback', 0))
+            return max(0, reclaimable)
+        except Exception:
+            return 0
+
+    p_v1 = Path('/sys/fs/cgroup/memory/memory.stat')
+    if p_v1.exists():
+        try:
+            # total_inactive_file is the hierarchical cgroup v1 equivalent
+            for line in p_v1.read_text().splitlines():
+                if line.startswith('total_inactive_file '):
+                    return int(line.split()[1])
+        except Exception:
+            return 0
+
+    return 0
+
+
 def watchdog():
     limit = read_int(['/sys/fs/cgroup/memory.max',
                       '/sys/fs/cgroup/memory/memory.limit_in_bytes'])
@@ -43,13 +75,21 @@ def watchdog():
         time.sleep(0.5)
         used = read_int(['/sys/fs/cgroup/memory.current',
                          '/sys/fs/cgroup/memory/memory.usage_in_bytes'])
+        if not used:
+            continue
+
+        # Exclude reclaimable file cache so cached reads don't cause false kills
+        reclaimable = read_reclaimable()
+        effective_used = max(0, used - reclaimable)
 
         # If memory is safe, do nothing
-        if not used or (limit - used) > buffer_bytes:
+        if (limit - effective_used) > buffer_bytes:
             continue
 
         print(("[OOM_WATCH] Low memory! "
-               f"({used//1024**2}MB / {limit//1024**2}MB). Scanning..."))
+               f"({effective_used//1024**2}MB effective / "
+               f"{used//1024**2}MB raw / {reclaimable//1024**2}MB cache / "
+               f"{limit//1024**2}MB limit). Scanning..."))
         processes = []
 
         # Scan all numeric directories in /proc
