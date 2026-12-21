@@ -28,7 +28,7 @@ def read_int(paths, default=None):
     return default
 
 
-def read_reclaimable(default=None):
+def read_reclaimable():
     """Return safely reclaimable file cache in bytes (handles cgroup v2 & v1).
     cgroup memory usage includes Linux page cache that the kernel will
     automatically drop under memory pressure before triggering OOM."""
