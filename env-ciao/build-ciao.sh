@@ -29,9 +29,9 @@ channels:
   - https://cxc.cfa.harvard.edu/conda/ciao
   - conda-forge
 dependencies:
-  - ciao=4.18.0
+  - ciao=4.19.0
   - sherpa
-  - ciao-contrib=4.18.0
+  - ciao-contrib=4.19.0
   - numpy<2.5  # remove once chararray issue is fixed in ciao-contrib
   - marx
   - pip
@@ -53,7 +53,7 @@ rm -rf $ENV_DIR/ciao/docs
 
 # get ciao version
 CIAO_VERSION=$(micromamba list ciao -p $ENV_DIR/ciao --json | jq -r '.packages[0].version')
-CALDB_VERSION=4.12.3
+CALDB_VERSION=4.19.0
 
 # (re)move data files;
 bash $script_dir/map-data.sh $ENV_DIR/ciao/spectral/modelData ciao-${CIAO_VERSION}/spectral

@@ -10,6 +10,7 @@ Copyright 2026, University of Maryland, All Rights Reserved
 - Consolidate the demo notebook environment to a demo_notebooks environment.
 - Add an environment for the spherex_spectrophotometry notebook.
 - Upgrade fermi-tools to 2.5.4.
+- Upgrade ciao to 4.19.0.
 - Update fornax-labextension to 0.1.32:
   - Add Webspec and info icons under Tools in the Launcher.
   - Add Xspec plotting tool to the launcher.
