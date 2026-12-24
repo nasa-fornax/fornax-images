@@ -48,6 +48,7 @@ dependencies:
     - tqdm
     - scikit-learn
     - umap-learn
+    - stingray
 EOF
 
 # Use conda-heasoft.yml to create the heasoft env
