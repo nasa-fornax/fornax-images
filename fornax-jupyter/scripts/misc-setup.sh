@@ -43,6 +43,9 @@ export SPS_HOME=$SUPPORT_DATA_DIR/fsps
 # image version
 export FORNAX_SOFTWARE_VERSION=$(sed -n '/^##/ { s/^##[[:space:]]*//; p; q; }' $NOTEBOOK_DIR/changes.mdv)
 
+# paths that fviewer server browser is allowed to see
+export FVIEWER_ALLOWED_DIRS="$ENV_DIR:/scratch:/collaboration:/tmp"
+
 ## Clean the home dir if needed
 # CLEAN_HOME=0
 if [[ "$CLEAN_HOME" == "1" ]]; then
